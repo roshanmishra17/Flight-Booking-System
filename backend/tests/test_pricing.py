@@ -1,36 +1,76 @@
+import pytest
 from decimal import Decimal
 from app.services.pricing_service import PricingService
 
 
-def test_normal_occupancy():
-    result = PricingService.calculate_occupancy(100, 50)
-    assert result == Decimal("0.50")
 
+ids = [
+    "normal_occupancy",
+    "empty_flight",
+    "fully_booked",
+    "zero_capacity",
+    "overbooking",
+    "negative_bookings",
+    "negative_capacity",
+]
 
-def test_empty_flight():
-    result = PricingService.calculate_occupancy(100, 0)
-    assert result == Decimal("0")
+@pytest.mark.parametrize(
+    "total_seats, booked_seats, expected",
+    [
+        (100, 50, Decimal("0.50")),
+        (100, 0, Decimal("0")),
+        (100, 100, Decimal("1")),
+        (0, 0, Decimal("0")),
+        (100, 120, Decimal("1")),
+        (100, -10, Decimal("0")),
+        (-100, 50, Decimal("0")),
+    ],
+    ids=ids
+)
+def test_calculate_occupancy(
+    total_seats,
+    booked_seats,
+    expected
+):
+    result = PricingService.calculate_occupancy(
+        total_seats,
+        booked_seats
+    )
 
+    assert result == expected
 
-def test_fully_booked_flight():
-    result = PricingService.calculate_occupancy(100, 100)
-    assert result == Decimal("1")
+@pytest.mark.parametrize(
+    "occupancy, expected",
+    [
+        (Decimal("0.00"), Decimal("0.00")),
+        (Decimal("0.20"), Decimal("0.00")),
+        (Decimal("0.20"), Decimal("0.00")),
+        (Decimal("0.20"), Decimal("0.00")),
+        (Decimal("0.20"), Decimal("0.00")),
+        (Decimal("0.20"), Decimal("0.00")),
+        (Decimal("0.20"), Decimal("0.00")),
+        (Decimal("0.20"), Decimal("0.00")),
+        (Decimal("0.20"), Decimal("0.00")),
+        (Decimal("0.20"), Decimal("0.00")),
+    ],
+    ids=[
+        "empty_flight",
+        "20_percent",
+        "21_percent",
+        "40_percent",
+        "41_percent",
+        "60_percent",
+        "61_percent",
+        "80_percent",
+        "81_percent",
+        "fully_booked",
+    ]
+)
 
-def test_zero_total_seats():
-    result = PricingService.calculate_occupancy(0, 0)
-    assert result == Decimal("0")
+def test_get_occupancy_adjustment(occupancy, expected):
+    result = PricingService.get_occupancy_adjustment(
+        occupancy
+    )
 
-
-def test_overbooking():
-    result = PricingService.calculate_occupancy(100, 120)
-    assert result == Decimal("1")
-
-
-def test_negative_booked_seats():
-    result = PricingService.calculate_occupancy(100, -10)
-    assert result == Decimal("0")
-
-
-def test_negative_total_seats():
-    result = PricingService.calculate_occupancy(-100, 50)
-    assert result == Decimal("0")
+    assert result == expected
+    
