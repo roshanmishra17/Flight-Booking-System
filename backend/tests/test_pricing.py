@@ -2,6 +2,8 @@ import pytest
 from decimal import Decimal
 from app.services.pricing_service import PricingService
 
+from datetime import datetime, timedelta
+
 
 
 ids = [
@@ -73,4 +75,37 @@ def test_get_occupancy_adjustment(occupancy, expected):
     )
 
     assert result == expected
-    
+
+@pytest.fixture
+def fixed_now():
+    return datetime(2027, 1, 1, 12, 0, 0)
+
+@pytest.mark.parametrize(
+    "days_remaining, expected",
+    [
+        (45, Decimal("0.00")),
+        (30, Decimal("0.00")),
+        (29, Decimal("0.05")),
+        (14, Decimal("0.05")),
+        (13, Decimal("0.10")),
+        (7, Decimal("0.10")),
+        (6, Decimal("0.15")),
+        (1, Decimal("0.15")),
+        (0, Decimal("0.15")),
+    ]
+)
+def test_get_days_adjustment(
+    fixed_now,
+    days_remaining,
+    expected
+):
+    departure_time = fixed_now + timedelta(
+        days=days_remaining
+    )
+
+    result = PricingService.get_days_adjustment(
+        departure_time=departure_time,
+        now=fixed_now
+    )
+
+    assert result == expected
