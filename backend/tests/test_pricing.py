@@ -76,9 +76,7 @@ def test_get_occupancy_adjustment(occupancy, expected):
 
     assert result == expected
 
-@pytest.fixture
-def fixed_now():
-    return datetime(2027, 1, 1, 12, 0, 0)
+
 
 @pytest.mark.parametrize(
     "days_remaining, expected",
